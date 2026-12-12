@@ -1,0 +1,18 @@
+Job Title: Python Backend Developer
+
+We are looking for a Python Backend Developer to build and scale our APIs.
+
+Requirements:
+- 2+ years of hands-on experience with Python
+- Strong experience building REST APIs with Flask or FastAPI
+- Must have solid SQL skills (PostgreSQL preferred)
+- Experience with Docker and deploying services on AWS
+- Familiarity with Git and CI/CD pipelines
+- Bachelor's degree in Computer Science or related field
+
+Nice to have:
+- Kubernetes, Redis
+- Exposure to Machine Learning or Generative AI / LLMs is a plus
+- Unit testing with pytest
+
+You will collaborate with cross-functional teams and communicate clearly with stakeholders.

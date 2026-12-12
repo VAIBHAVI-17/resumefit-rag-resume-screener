@@ -1,0 +1,48 @@
+Riya Sharma
+riya.sharma@example.com | +91 98765 43210 | linkedin.com/in/riya-sharma-dev | github.com/riya-dev
+
+SUMMARY
+Python Backend Developer with 2+ years of experience building REST APIs in Flask and FastAPI on PostgreSQL.
+Shipped a Dockerised invoicing service on AWS used by 1,200 customers and cut report generation time by 40%.
+Comfortable with Git, CI/CD and writing unit tests with pytest; now exploring Generative AI and Redis caching.
+
+SKILLS
+Languages: Python, SQL, Java
+Backend: Flask, FastAPI, REST API, Redis
+Databases: PostgreSQL, MySQL
+Cloud & DevOps: Docker, AWS (EC2, S3), Kubernetes, GitHub Actions CI/CD, Git
+Testing & AI: pytest, Machine Learning basics, LLM APIs
+Soft skills: teamwork, communication
+
+EXPERIENCE
+Junior Developer - XYZ Solutions
+Jan 2024 - Present
+• Built a Python Flask service that sends automated invoices to 1,200 customers, cutting manual work by 15 hrs/week
+• Migrated the database from MySQL to PostgreSQL with zero downtime, speeding up key queries by 35%
+• Containerised 3 services with Docker and deployed them on AWS EC2 using a GitHub Actions CI/CD pipeline
+• Added pytest unit tests that raised coverage from 20% to 75%, collaborating with a cross-functional team of 6
+
+Software Engineer Intern - ABC Technologies
+Jun 2023 - Dec 2023
+• Built 12 REST APIs in Flask for the internal HR portal serving 800 employees
+• Resolved 40+ bugs in the payroll module, reducing support tickets by 25%
+• Wrote SQL reporting queries that cut monthly report preparation from 2 days to 3 hours
+
+PROJECTS
+Job Tracker API | github.com/riya-dev/job-tracker
+• Built a FastAPI + PostgreSQL REST API with Redis caching, Dockerised and deployed on AWS; p95 latency 120 ms
+Resume RAG Assistant | github.com/riya-dev/resume-rag
+• Built a Generative AI app with an LLM and a vector database to answer questions over 500 resumes, 90% answer accuracy
+Movie Recommendation App
+• Built a content based Machine Learning recommender in Python with pandas and scikit-learn, 0.82 precision@10
+
+EDUCATION
+B.Tech in Computer Science, XYZ Institute of Technology, 2019 - 2023, CGPA 8.1
+
+CERTIFICATIONS
+AWS Certified Solutions Architect - Associate (2024)
+Docker & Kubernetes: The Practical Guide - Udemy (2024)
+
+ACHIEVEMENTS
+Winner, Smart India Hackathon 2022 - 1st of 300 teams
+Top 5% on LeetCode with 400+ problems solved

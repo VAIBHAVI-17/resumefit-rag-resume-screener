@@ -1,0 +1,29 @@
+Riya Sharma
+riya.sharma@example.com | +91 98765 43210 | linkedin.com/in/riya-sharma-dev
+
+SUMMARY
+Hardworking software engineer looking for a challenging role in a good company.
+
+SKILLS
+Python, Java, HTML, CSS, MySQL, Git
+
+EXPERIENCE
+Software Engineer Intern - ABC Technologies
+Jun 2023 - Dec 2023
+• Responsible for building REST APIs for the internal HR portal using Flask
+• Worked on fixing bugs in the payroll module
+• Helped the team write SQL queries for monthly reports
+
+Junior Developer - XYZ Solutions
+Jan 2024 - Present
+• Developed a Flask service that sends automated invoice emails to 1,200 customers
+• Worked on the database migration from MySQL to PostgreSQL
+
+PROJECTS
+Movie Recommendation App
+• Built a content based recommender in Python using pandas and scikit-learn
+Expense Tracker
+• Made a web app to track expenses with Flask and SQLite
+
+EDUCATION
+B.Tech in Computer Science, XYZ Institute of Technology, 2019 - 2023, CGPA 8.1

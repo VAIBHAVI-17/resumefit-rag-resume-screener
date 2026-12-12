@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Your score: {{ r.overall }} | ResumeFit{% endblock %}
+
+{% macro score_class(s) %}{{ 'good' if s >= 75 else 'ok' if s >= 50 else 'bad' }}{% endmacro %}
+
+{% block content %}
+<div id="rescan-status" class="loading-bar hidden">
+  <span class="spinner"></span> Analyzing your updated resume...
+</div>
+
+<div id="ready-banner" class="ready-banner {{ '' if r.ready else 'hidden' }}">
+  <span class="big">🎉</span>
+  <div>
+    <b>Now your resume is fixed &mdash; go and apply!</b>
+    <p id="ready-note">{% if r.ready %}Your resume scores {{ r.overall }}/100 for this role, above the {{ r.ready_at }} shortlist mark.{% else %}All the key fixes are done. Re-scan the updated resume below to confirm your new score.{% endif %}</p>
+  </div>
+</div>
+
+<section class="panel summary">
+  <div class="ring {{ score_class(r.overall) }}" style="--p: {{ r.overall }}">
+    <span>{{ r.overall }}</span><small>/100</small>
+  </div>
+  <div class="summary-text">
+    <h2>{{ r.jd.title or 'Job match' }}</h2>
+    {% if prev is not none %}
+      <p class="delta {{ 'up' if r.overall >= prev else 'down' }}">
+        Previous scan {{ prev }} &rarr; now {{ r.overall }} ({{ '%+d'|format(r.overall - prev) }})
+      </p>
+    {% endif %}
+    <p class="verdict">{{ r.verdict }}</p>
+    <div class="chips">
+      {% for s in r.matched_skills %}<span class="chip ok">✓ {{ s }}</span>{% endfor %}
+      {% for s in r.missing_skills %}<span class="chip miss" title="{{ 'must have' if r.jd.skills[s] == 3 else 'nice to have' if r.jd.skills[s] == 1 else 'mentioned' }}">✗ {{ s }}</span>{% endfor %}
+    </div>
+    <p class="meta">
+      JD asks: {{ r.jd.years ~ '+ yrs' if r.jd.years else 'no fixed years' }}{% if r.jd.degree %}, {{ r.jd.degree }}{% endif %}
+      &middot; you: ~{{ r.resume_years }} yrs
+    </p>
+  </div>
+</section>
+
+<aside class="tracker panel" id="tracker" data-base="{{ r.overall }}" data-ready="{{ r.ready_at }}">
+  <div>
+    <b>Fix tracker</b>
+    <small>Tick each fix after you change your resume</small>
+  </div>
+  <div class="bar"><div class="fill" id="proj-fill" style="width: {{ r.overall }}%"></div>
+    <div class="mark" style="left: {{ r.ready_at }}%"></div></div>
+  <div class="proj">Projected <b id="proj">{{ r.overall }}</b>/100 &middot; <span id="done">0</span>/<span id="total">0</span> fixes</div>
+</aside>
+
+<nav class="section-nav">
+  {% for s in r.sections %}
+    <a href="#{{ s.key }}" class="{{ score_class(s.score) }}">{{ s.title }} <b>{{ s.score }}</b></a>
+  {% endfor %}
+</nav>
+
+{% for s in r.sections %}
+<section class="panel section" id="{{ s.key }}">
+  <header class="section-head">
+    <h3>{{ s.title }}</h3>
+    <div class="mini-bar {{ score_class(s.score) }}"><div style="width: {{ s.score }}%"></div></div>
+    <span class="score {{ score_class(s.score) }}">{{ s.score }}/100</span>
+  </header>
+
+  <div class="grid-2">
+    <div>
+      {% if s.strengths %}
+      <h4>Strengths</h4>
+      <ul class="list good">{% for x in s.strengths %}<li>{{ x }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if s.notes %}
+      <h4>Recruiter notes</h4>
+      <ul class="list warn">{% for x in s.notes %}<li>{{ x }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+
+    <div>
+      {% if s.issues %}
+      <h4>Weaknesses &amp; fixes</h4>
+      <ul class="fixes">
+        {% for i in s.issues %}
+        <li>
+          <label>
+            <input type="checkbox" class="fix" data-gain="{{ i.overall_gain }}">
+            <span>
+              <b>{{ i.text }}</b>
+              {% if i.fix %}<em>{{ i.fix }}</em>{% endif %}
+              <small class="gain">+{{ i.gain|round|int }} section pts &middot; +{{ i.overall_gain }} overall</small>
+            </span>
+          </label>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="all-good">Nothing to fix here. Nice!</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if s.rewrites %}
+  <h4>Improvement lines</h4>
+  <div class="rewrites">
+    {% for rw in s.rewrites %}
+    <div class="rewrite">
+      {% if rw.before == '(missing)' %}
+      <div class="before example">Example of what to add, only once it's true for you:</div>
+      {% else %}
+      <div class="before">{{ rw.before }}</div>
+      {% endif %}
+      <div class="after">{{ rw.after }} <button type="button" class="copy" data-text="{{ rw.after }}">copy</button></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if s.courses or s.uncovered %}
+  <h4>Learning plan to remove these weaknesses</h4>
+  <div class="courses">
+    {% for c in s.courses %}
+    <article class="course">
+      <span class="kind">{{ c.kind }}</span>
+      <a href="{{ c.url }}" target="_blank" rel="noopener" class="ctitle">{{ c.title }}</a>
+      <small>{{ c.provider }}</small>
+      <p>{{ c.about }}</p>
+      {% if c.teaches %}<div class="chips">{% for t in c.teaches %}<span class="chip">{{ t }}</span>{% endfor %}</div>{% endif %}
+      {% if c.projected > s.score %}
+      <p class="uplift">
+        {% if c.skills %}Follow this {{ 'playlist' if c.kind == 'playlist' else 'course' }} and build 1-2 small projects with it, and your
+        {% else %}Apply these tips to your resume and your{% endif %}
+        <b>{{ s.title }}</b> score can shoot up
+        {% if c.uplift_pct %}by <b>~{{ c.uplift_pct }}%</b>{% endif %}
+        ({{ s.score }} &rarr; <b>{{ c.projected }}</b>).
+      </p>
+      {% endif %}
+      <div class="more">Find more:
+        {% for site, url in c.links.items() %}<a href="{{ url }}" target="_blank" rel="noopener">{{ site }}</a>{% endfor %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if s.uncovered %}
+  <p class="uncovered">Also search for:
+    {% for skill, links in s.uncovered.items() %}
+      <span class="chip">{{ skill }}
+        <a href="{{ links['YouTube'] }}" target="_blank" rel="noopener">YT</a>
+        <a href="{{ links['Udemy'] }}" target="_blank" rel="noopener">Udemy</a>
+        <a href="{{ links['Coursera'] }}" target="_blank" rel="noopener">Coursera</a>
+        <a href="{{ links['LinkedIn Learning'] }}" target="_blank" rel="noopener">LinkedIn</a>
+      </span>
+    {% endfor %}
+  </p>
+  {% endif %}
+  {% endif %}
+</section>
+{% endfor %}
+
+<form class="panel rescan" action="{{ url_for('analyze_page') }}" method="post" enctype="multipart/form-data">
+  <h3>Made the changes? Re-scan your updated resume</h3>
+  <p class="hint">Same job description, new resume. We'll show how much your score moved.</p>
+  <textarea name="jd_text" hidden>{{ jd_text }}</textarea>
+  <input type="hidden" name="prev_score" value="{{ r.overall }}">
+  <input type="file" name="resume" accept=".pdf,.docx,.txt" required>
+  <button class="btn" type="submit">Re-scan</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='tracker.js') }}"></script>
+{% endblock %}
