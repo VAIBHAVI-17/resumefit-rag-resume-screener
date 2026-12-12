@@ -6,7 +6,7 @@
      rewrite suggestions and a learning plan to close the gaps.</p>
 </section>
 
-<form class="panel upload-form" action="{{ url_for('analyze_page') }}" method="post" enctype="multipart/form-data" autocomplete="off">
+<form class="panel upload-form scan-form" action="{{ url_for('analyze_page') }}" method="post" enctype="multipart/form-data" autocomplete="off">
   <div class="grid-2">
     <div>
       <h3>1. Your resume</h3>
@@ -29,6 +29,7 @@
 
 {% block scripts %}
 <script>
+(function () {
   const form = document.querySelector('.upload-form');
   const btn = form.querySelector('.btn');
   const dz = form.querySelector('.dropzone input');
@@ -39,11 +40,6 @@
     dz.parentElement.classList.toggle('has-file', !!dz.files[0]);
   });
 
-  form.addEventListener('submit', () => {
-    btn.disabled = true;
-    btn.textContent = 'Analyzing...';
-  });
-
   // Back button brings the page back with the old files still picked
   // (browser keeps a snapshot). Wipe it so every visit starts clean.
   window.addEventListener('pageshow', () => {
@@ -51,7 +47,7 @@
     dz.nextElementSibling.innerHTML = dzLabel;
     dz.parentElement.classList.remove('has-file');
     btn.disabled = false;
-    btn.textContent = 'Analyze my resume';
   });
+})();
 </script>
 {% endblock %}

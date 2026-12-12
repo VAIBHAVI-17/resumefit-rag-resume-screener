@@ -2,14 +2,25 @@ from .advisor import enrich
 from .extract import DEGREE_NAMES, experience_years, parse_jd, required
 from .recommender import get_embedder, recommend, search_links
 from .scorer import score_all
-from .sections import split_sections
+from .sections import SECTION_TITLES, split_sections
 
 
-def analyze(resume_text, jd_text, *, embedder="auto", llm="auto", models=None, ready_at=80):
+def analyze(resume_text, jd_text, *, embedder="auto", llm="auto", models=None, ready_at=80, progress=None):
+    """progress(**event) is called as each step finishes, for the live progress panel."""
+    say = progress or (lambda **_: None)
+
     jd = parse_jd(jd_text)
+    say(type="step", text=_jd_summary(jd))
+
     emb = get_embedder(embedder)
     sections = split_sections(resume_text)
-    cards, resume_skills = score_all(sections, resume_text, jd, emb)
+    found = [title for key, title in SECTION_TITLES.items() if sections.get(key, "").strip()]
+    say(type="step", text=f"Found {len(found)} sections: {', '.join(found) or 'none'}")
+
+    cards, resume_skills = score_all(
+        sections, resume_text, jd, emb,
+        on_card=lambda c: say(type="section", text=c.title, score=c.score, present=c.present),
+    )
 
     total_w = sum(c.weight for c in cards)
     section_part = sum(c.score * c.weight for c in cards) / total_w
@@ -34,7 +45,12 @@ def analyze(resume_text, jd_text, *, embedder="auto", llm="auto", models=None, r
         leftovers = sorted((s for s in c.skill_gaps if s not in covered), key=lambda s: -c.skill_gaps[s])
         c.uncovered = {s: search_links(s) for s in leftovers[:4]}
 
+    picks = sum(len(c.courses) for c in cards)
+    say(type="step", text=f"Picked {picks} courses to close your gaps")
+
+    say(type="step", text="Writing your feedback", running=True)
     verdict, ai = enrich(cards, jd, overall, llm, models, resume_text)
+    say(type="step", text=f"Overall match: {overall}/100")
 
     needed = required(jd, resume_skills)
     matched = sorted(s for s in needed if s in resume_skills)
@@ -75,6 +91,16 @@ def _card_to_dict(c):
         "courses": c.courses,
         "uncovered": c.uncovered,
     }
+
+
+def _jd_summary(jd):
+    parts = [f"{len(jd['skills'])} skills"]
+    if jd["years"]:
+        parts.append(f"{jd['years']}+ years")
+    if jd["degree"]:
+        parts.append(DEGREE_NAMES[jd["degree"]])
+    role = f" for {jd['title']}" if jd["title"] else ""
+    return f"Read the job description{role}: {', '.join(parts)}"
 
 
 def _rule_verdict(score, ready_at, missing, jd):

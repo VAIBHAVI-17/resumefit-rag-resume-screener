@@ -155,7 +155,7 @@
 </section>
 {% endfor %}
 
-<form class="panel rescan" action="{{ url_for('analyze_page') }}" method="post" enctype="multipart/form-data">
+<form class="panel rescan scan-form" action="{{ url_for('analyze_page') }}" method="post" enctype="multipart/form-data">
   <h3>Made the changes? Re-scan your updated resume</h3>
   <p class="hint">Same job description, new resume. We'll show how much your score moved.</p>
   <textarea name="jd_text" hidden>{{ jd_text }}</textarea>

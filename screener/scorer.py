@@ -367,16 +367,23 @@ def score_achievements(text):
     return card
 
 
-def score_all(sections, full_text, jd, emb):
+def score_all(sections, full_text, jd, emb, on_card=None):
     resume_skills = find_skills(full_text)
-    cards = [
-        score_contact(sections.get("header", ""), full_text),
-        score_summary(sections.get("summary", ""), jd, emb, resume_skills),
-        score_skills(sections.get("skills", ""), jd, resume_skills),
-        score_experience(sections.get("experience", ""), jd, emb),
-        score_projects(sections.get("projects", ""), jd, emb),
-        score_education(sections.get("education", ""), jd),
-        score_certifications(sections.get("certifications", ""), jd, resume_skills),
-        score_achievements(sections.get("achievements", "")),
+    get = sections.get
+    steps = [
+        lambda: score_contact(get("header", ""), full_text),
+        lambda: score_summary(get("summary", ""), jd, emb, resume_skills),
+        lambda: score_skills(get("skills", ""), jd, resume_skills),
+        lambda: score_experience(get("experience", ""), jd, emb),
+        lambda: score_projects(get("projects", ""), jd, emb),
+        lambda: score_education(get("education", ""), jd),
+        lambda: score_certifications(get("certifications", ""), jd, resume_skills),
+        lambda: score_achievements(get("achievements", "")),
     ]
-    return [c.finalize() for c in cards], resume_skills
+    cards = []
+    for step in steps:
+        card = step().finalize()
+        cards.append(card)
+        if on_card:
+            on_card(card)
+    return cards, resume_skills

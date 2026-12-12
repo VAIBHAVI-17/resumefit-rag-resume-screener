@@ -115,3 +115,22 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padd
 
 .rescan { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .rescan h3 { width: 100%; margin: 0; } .rescan .hint { width: 100%; margin: 0; }
+
+.scan-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(29, 36, 51, .45); animation: pop .2s ease; }
+.scan-card { width: min(480px, 100%); max-height: 85vh; overflow: auto; background: var(--card); border-radius: 16px; padding: 22px 24px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.scan-card h3 { margin: 0 0 12px; }
+.scan-card .btn { margin-top: 12px; }
+.scan-steps { list-style: none; margin: 0; padding: 0; }
+.scan-steps li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; animation: pop .25s ease; }
+.scan-steps li:last-child { border-bottom: 0; }
+.scan-steps li span { flex: 1; }
+.scan-steps small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.scan-steps li::before { content: "✓"; width: 18px; flex: none; text-align: center; font-weight: 700; color: var(--good); }
+.scan-steps li.running::before { content: ""; width: 12px; height: 12px; margin: 0 3px; border: 2px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; }
+.scan-steps li.error::before { content: "✗"; color: var(--bad); }
+.scan-steps li.error { color: var(--bad); }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; }
+.badge.good { background: var(--good-bg); color: var(--good); }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+@keyframes spin { to { transform: rotate(360deg); } }
